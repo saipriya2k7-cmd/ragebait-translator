@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaniAI — Neural Kannada ↔ English Translation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #05070c;
+      --accent-mint: #00f5b8;
+      --accent-cyan: #00d2ff;
+      --accent-violet: #8b5cf6;
+      --accent-magenta: #ec4899;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans Kannada', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated Radiant Aurora Mesh Backdrop */
+    .radiant-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #0b1322 0%, #05070c 72%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.44;
+      will-change: transform;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -14%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(0, 245, 184, 0.55) 0%, rgba(0, 210, 255, 0.12) 65%, transparent 100%);
+    }
+
+    .orb-2 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 640px;
+      max-height: 640px;
+      top: 18%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.55) 0%, rgba(236, 72, 153, 0.18) 65%, transparent 100%);
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 580px;
+      max-height: 580px;
+      bottom: -16%;
+      left: 24%;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.45) 0%, rgba(0, 245, 184, 0.15) 65%, transparent 100%);
+      animation-delay: -11s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(3%, -4%, 0) scale(1.06); }
+      100% { transform: translate3d(-3%, 3%, 0) scale(0.96); }
+    }
+
+    /* Liquid Glassmorphism Panels */
+    .liquid-glass {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.03) 50%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 64px -16px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .liquid-glass-subtle {
+      background: rgba(12, 17, 29, 0.55);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .liquid-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liquid-pill:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+      border-color: rgba(0, 245, 184, 0.45);
+    }
+
+    .radiant-text {
+      background: linear-gradient(120deg, #00f5b8 0%, #00d2ff 48%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Kinetic Translate Button & Jump FX */
+    .translate-stage {
+      position: relative;
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .btn-radiant {
+      position: relative;
+      background: linear-gradient(135deg, #00f5b8 0%, #00d2ff 55%, #8b5cf6 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
+      color: #041014;
+      box-shadow:
+        0 10px 30px -6px rgba(0, 245, 184, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      transition:
+        transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1),
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+      will-change: transform;
+      z-index: 20;
+    }
+
+    .btn-radiant:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow:
+        0 14px 36px -4px rgba(0, 210, 255, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .jump-shockwave {
+      position: absolute;
+      width: 140px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 2px solid rgba(0, 245, 184, 0.85);
+      box-shadow: 0 0 22px rgba(0, 210, 255, 0.75), inset 0 0 12px rgba(0, 245, 184, 0.45);
+      pointer-events: none;
+      z-index: 10;
+      animation: shockwaveExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        opacity: 0.95;
+        transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.85);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(1.65);
+      }
+    }
+
+    .jump-afterimage {
+      position: absolute;
+      width: 168px;
+      height: 46px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(0, 245, 184, 0.35), rgba(139, 92, 246, 0.35));
+      filter: blur(4px);
+      pointer-events: none;
+      z-index: 9;
+      animation: afterimageFade 0.45s ease-out forwards;
+    }
+
+    @keyframes afterimageFade {
+      0% {
+        opacity: 0.75;
+        transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.98);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.75);
+      }
+    }
+
+    .jump-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 15;
+      animation: sparkFly 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--sx, 0px) + var(--dx, 0px)), calc(var(--sy, 0px) + var(--dy, 0px))) scale(0.2);
+      }
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(0, 245, 184, 0.65);
+      animation: pulseRing 2.1s infinite;
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.42s ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#00f5b8]/30 selection:text-white">
+
+  <!-- Multi-Color Radiant Backdrop -->
+  <div class="radiant-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="appShell" class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 py-5 max-w-6xl mx-auto">
+
+    <!-- Minimal Glass Header -->
+    <header class="flex items-center justify-between gap-4 py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center relative overflow-hidden">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="vaniEmblemGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00F5B8"/>
+                <stop offset="55%" stop-color="#00D2FF"/>
+                <stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="11" stroke="url(#vaniEmblemGrad)" stroke-width="2.2" stroke-dasharray="52 14"/>
+            <path d="M10.5 14.5C12.2 11.2 14.2 11.2 16 14.5C17.8 17.8 19.8 17.8 21.5 14.5" stroke="#00F5B8" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="20.5" r="1.8" fill="#00D2FF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-bold tracking-tight text-white">Vani<span class="radiant-text">AI</span></span>
+            <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-[#00f5b8] border border-white/10">Neural</span>
+          </div>
+          <p class="text-xs text-slate-400">Kannada ↔ English Context Engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="soundToggleBtn" type="button" title="Toggle Ambient Audio" class="liquid-pill px-3.5 py-2 rounded-full text-xs font-medium text-slate-200 flex items-center gap-2 cursor-pointer">
+          <span id="soundDot" class="w-2 h-2 rounded-full bg-[#00f5b8]"></span>
+          <span id="soundLabel">Audio On</span>
+        </button>
+
+        <!-- Hidden until translation is complete -->
+        <button id="headerLogoutBtn" type="button" class="hidden liquid-pill px-4 py-2 rounded-full text-xs font-semibold text-rose-200 border-rose-400/30 hover:border-rose-400/60 items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Translation Stage -->
+    <main class="my-auto py-6 sm:py-8">
+      <div class="text-center max-w-2xl mx-auto mb-7">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <span class="radiant-text">Kannada &amp; English</span> Translation
+        </h1>
+        <p class="mt-2.5 text-sm sm:text-base text-slate-300/85 font-normal">
+          Instant bidirectional neural translation with adaptive semantic verification.
+        </p>
+      </div>
+
+      <!-- Language Selector Pill Bar -->
+      <div class="flex items-center justify-center mb-5">
+        <div class="liquid-glass rounded-full p-1.5 flex items-center gap-2 sm:gap-3">
+          <button id="sourceLangBadge" type="button" class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/12 text-white border border-white/15 transition">
+            English (EN)
+          </button>
+
+          <button id="swapLangBtn" type="button" title="Swap Languages" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center text-[#00f5b8] hover:rotate-180 transition-transform duration-300 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
+
+          <button id="targetLangBadge" type="button" class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#00f5b8]/20 to-[#00d2ff]/20 text-[#00f5b8] border border-[#00f5b8]/30 transition">
+            ಕನ್ನಡ (KN)
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual Liquid Glass Translation Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Source Text Card -->
+        <section class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between min-h-[260px] transition-all duration-300 focus-within:border-[#00f5b8]/45">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="sourceLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Source • English</span>
+              <div class="flex items-center gap-1.5">
+                <button id="micInputBtn" type="button" title="Voice Dictation" class="liquid-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                  <svg id="micIcon" class="w-3.5 h-3.5 text-[#00f5b8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <span id="micLabel">Speak</span>
+                </button>
+                <button id="speakSourceBtn" type="button" title="Listen to Source Text" class="liquid-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 flex items-center gap-1 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-[#00d2ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span>Listen</span>
+                </button>
+                <button id="clearInputBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="sourceText"
+              rows="5"
+              placeholder="Type or speak any sentence in English or ಕನ್ನಡ..."
+              class="w-full bg-transparent text-white placeholder-slate-400/60 text-base sm:text-lg leading-relaxed resize-none focus:outline-none custom-scroll"
+            ></textarea>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+            <span id="detectedHint">Auto-detects English &amp; ಕನ್ನಡ script</span>
+            <span id="charCount">0 chars</span>
+          </div>
+        </section>
+
+        <!-- Translated Output Card -->
+        <section class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between min-h-[260px] relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="targetLabel" class="text-xs font-semibold uppercase tracking-wider text-[#00f5b8]">Translation • ಕನ್ನಡ</span>
+              <div class="flex items-center gap-2">
+                <button id="speakTargetBtn" type="button" title="Listen to Translation" class="liquid-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 flex items-center gap-1 cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-[#00f5b8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span>Listen</span>
+                </button>
+                <span id="outputStatusBadge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-slate-300"></span>
+                <button id="copyOutputBtn" type="button" class="liquid-pill px-3 py-1 rounded-full text-xs font-medium text-slate-200 cursor-pointer">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="outputDisplay"
+              class="w-full min-h-[132px] text-base sm:text-lg leading-relaxed text-slate-100 whitespace-pre-wrap break-words custom-scroll"
+            ><span class="text-slate-400/55">Your translation will appear here...</span></div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+            <span id="streamMeta">Neural Engine Ready</span>
+            <span id="progressPercentLabel" class="font-semibold text-[#00f5b8]"></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Primary Action & Dynamic Kinetic Calibration Dock -->
+      <div class="mt-6 flex flex-col items-center">
+        <!-- Translate Button Container with Proximity Jump Stage -->
+        <div id="translateActionZone" class="translate-stage">
+          <div id="jumpFxLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+          <button
+            id="translateBtn"
+            type="button"
+            class="btn-radiant px-9 py-3.5 rounded-full font-bold text-sm sm:text-base tracking-wide cursor-pointer flex items-center gap-2.5 select-none"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+            </svg>
+            <span id="translateBtnText">Translate</span>
+          </button>
+        </div>
+
+        <!-- Hidden Kinetic Sync Panel (Revealed ONLY after Translate is clicked) -->
+        <div id="kineticSyncPanel" class="hidden w-full max-w-xl liquid-glass rounded-3xl p-5 mt-2 transition-all duration-500">
+          <div class="flex items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="relative flex h-3 w-3 pulse-ring">
+                <span id="kineticPulseDot" class="relative inline-flex rounded-full h-3 w-3 bg-[#00f5b8]"></span>
+              </span>
+              <span id="kineticPromptTitle" class="text-xs sm:text-sm font-semibold text-white">
+                Shake your mouse continuously • <span class="text-[#00f5b8]">ಇಲಿಯನ್ನು ಅಲ್ಲಾಡಿಸಿ</span>
+              </span>
+            </div>
+            <span id="kineticPercentText" class="text-xs sm:text-sm font-bold radiant-text">0%</span>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden p-0.5">
+            <div
+              id="kineticProgressBar"
+              class="h-full rounded-full transition-all duration-150"
+              style="width: 0%; background: linear-gradient(90deg, #00f5b8, #00d2ff, #8b5cf6);"
+            ></div>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-300/80">
+            <span id="kineticSubHint">Keep shaking cursor across the screen to power neural decoding...</span>
+            <span id="kineticTimerText" class="font-mono text-slate-400">40.0s left</span>
+          </div>
+        </div>
+
+        <!-- Subtle Semantic Restoration Toast -->
+        <div id="semanticNotice" class="hidden mt-4 liquid-glass-subtle px-4 py-2.5 rounded-full text-xs text-slate-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#00f5b8]"></span>
+          <span id="semanticNoticeText">Verified accurate translation restored.</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Clean Minimal Footer -->
+    <footer class="py-3 text-center text-xs text-slate-500">
+      VaniAI Neural Language Engine • Precision Kannada &amp; English Translation
+    </footer>
+  </div>
+
+  <!-- 90% VANI AI ASSISTANT MODAL (STAYS OPEN & TEASES USER UNTIL EXPLICITLY CLOSED) -->
+  <div id="vaniAssistantModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-6 sm:p-7 relative overflow-hidden border border-white/20">
+      <div class="flex items-center justify-between gap-3.5 mb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#00f5b8] via-[#00d2ff] to-[#8b5cf6] p-0.5 shadow-lg shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#070b14] flex items-center justify-center">
+              <svg class="w-6 h-6 text-[#00f5b8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/>
+                <circle cx="9" cy="13" r="1" fill="currentColor"/>
+                <circle cx="15" cy="13" r="1" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-white">Vani Assistant</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#00f5b8]/15 text-[#00f5b8] border border-[#00f5b8]/30">90% Interception</span>
+            </div>
+            <p class="text-xs text-slate-400">Overly Enthusiastic Language Concierge</p>
+          </div>
+        </div>
+
+        <button id="closeAssistantIconBtn" type="button" title="Close Vani Assistant" class="w-8 h-8 rounded-full liquid-pill flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dynamic Teasing Bubble -->
+      <div class="liquid-glass-subtle rounded-2xl p-4 text-sm text-slate-200 leading-relaxed mb-4 space-y-2.5">
+        <p id="vaniBotMainLine">
+          “Amazing! Watching you shake your mouse for 40 whole seconds just to translate one tiny sentence was truly inspiring!”
+        </p>
+        <p id="vaniBotSubLine" class="text-xs text-[#00f5b8]/90 italic">
+          “I went ahead and completed the final 10% for you with 100% neural precision. You're welcome!”
+        </p>
+      </div>
+
+      <!-- Preview of Vani's Output -->
+      <div class="rounded-2xl bg-[#00f5b8]/10 border border-[#00f5b8]/25 p-3 mb-5">
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-[#00f5b8] mb-1">Completed Translation:</div>
+        <div id="vaniBotPreviewText" class="text-sm font-medium text-white break-words"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          id="teaseMoreBtn"
+          type="button"
+          class="flex-1 liquid-pill py-3 px-4 rounded-full font-semibold text-xs text-slate-200 cursor-pointer"
+        >
+          Ask Vani For More Help
+        </button>
+        <button
+          id="closeAssistantBtn"
+          type="button"
+          class="flex-1 btn-radiant py-3 px-4 rounded-full font-bold text-xs sm:text-sm cursor-pointer"
+        >
+          Close Assistant
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANDATORY LOGOUT VERIFICATION MODAL (ONLY APPEARS AT THE VERY END AFTER COMPLETION) -->
+  <div id="logoutGateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div id="logoutModalCard" class="liquid-glass rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/20">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/30">
+          Mandatory Session Security Check
+        </span>
+        <span class="text-[11px] font-medium text-slate-400">Locked Until Verified</span>
+      </div>
+
+      <h3 class="text-xl font-bold text-white mb-1.5">Leaving So Soon?</h3>
+      <p id="logoutGateDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+        Before terminating your VaniAI session, prove you actually survived the translation process.
+      </p>
+
+      <!-- Step A: Verification Input -->
+      <div id="logoutVerifyStep">
+        <label id="securityPromptLabel" for="securityAnswerInput" class="block text-xs font-semibold text-[#00f5b8] mb-2">
+          Security Check: Enter the exact square root of your remaining patience.
+        </label>
+        <input
+          id="securityAnswerInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Type your verification response..."
+          class="w-full rounded-2xl bg-white/8 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5b8]/60 mb-3"
+        />
+
+        <div id="logoutFeedbackBox" class="hidden rounded-2xl bg-rose-500/15 border border-rose-400/30 px-3.5 py-2.5 text-xs text-rose-200 mb-3 leading-relaxed"></div>
+
+        <button
+          id="verifyLogoutBtn"
+          type="button"
+          class="w-full btn-radiant py-3 rounded-full font-bold text-sm cursor-pointer"
+        >
+          Verify &amp; Logout
+        </button>
+      </div>
+
+      <!-- Step B: Unlocked Exit Button -> Triggers Kinetic Mouse-Shake Lock -->
+      <div id="logoutExitUnlockedStep" class="hidden">
+        <div class="rounded-2xl bg-emerald-500/12 border border-emerald-400/30 p-3.5 text-xs text-emerald-200 mb-4 leading-relaxed">
+          Fine, fine! You survived my impossible questions. Click below to unlock the final exit seal.
+        </div>
+        <button
+          id="finalExitTriggerBtn"
+          type="button"
+          class="w-full py-3 rounded-full font-bold text-sm bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-lg hover:brightness-110 transition cursor-pointer"
+        >
+          Exit Session Now
+        </button>
+      </div>
+
+      <!-- Step C: Kinetic Mouse-Shake Exit Lock -->
+      <div id="logoutShakeStep" class="hidden">
+        <p class="text-xs sm:text-sm font-semibold text-amber-200 mb-2">
+          Shake your mouse rapidly to break the magnetic exit lock! (<span class="text-[#00f5b8]">ಇಲಿಯನ್ನು ಅಲ್ಲಾಡಿಸಿ</span>)
+        </p>
+        <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden p-0.5 mb-2">
+          <div
+            id="exitShakeProgressBar"
+            class="h-full rounded-full transition-all duration-100"
+            style="width: 0%; background: linear-gradient(90deg, #f43f5e, #f59e0b, #00f5b8);"
+          ></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-300">
+          <span id="exitShakeHint">Shake cursor vigorously to detach session...</span>
+          <span id="exitShakePercent" class="font-bold text-[#00f5b8]">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Ended Clean State -->
+  <div id="sessionClosedScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05070c]/95 backdrop-blur-2xl">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-8 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00f5b8] to-[#00d2ff] mx-auto mb-4 flex items-center justify-center text-[#041014]">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-white mb-2">Session Terminated Safely</h2>
+      <p class="text-sm text-slate-300 mb-6">You officially outlasted VaniAI. Your workspace has been closed.</p>
+      <button id="restartSessionBtn" type="button" class="btn-radiant px-7 py-3 rounded-full font-bold text-sm cursor-pointer">
+        Start New Session
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      /* ---------------------------------------------------------------------
+         1. STATE & CONFIGURATION
+      --------------------------------------------------------------------- */
+      const state = {
+        direction: 'en-kn', // 'en-kn' or 'kn-en'
+        audioEnabled: true,
+        phase: 'idle', // 'idle' | 'shaking' | 'assistant' | 'complete'
+        sourceText: '',
+        properTranslation: '',
+        oppositeTranslation: '',
+        // 40 seconds of active mouse-shake required to reach 90%
+        shakeRequiredMs: 40000,
+        activeShakeMs: 0,
+        lastMouseX: null,
+        lastMouseY: null,
+        lastMoveTime: 0,
+        shakeEnergy: 0,
+        // Escaping button state with extended kinetic jumps
+        jumpsRemaining: 18,
+        lastJumpTime: 0,
+        btnOffsetX: 0,
+        btnOffsetY: 0,
+        // Logout state (only triggers at the very end after completion)
+        exitGateUnlockedVisible: false,
+        exitModalOpen: false,
+        sessionEnded: false,
+        logoutFailures: 0,
+        exitShakeProgress: 0,
+        exitStage: 'verify', // 'verify' | 'unlocked' | 'shake' | 'closed'
+        teaseIndex: 0,
+        isListening: false
+      };
+
+      /* ---------------------------------------------------------------------
+         2. DOM REFERENCES
+      --------------------------------------------------------------------- */
+      const el = {
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        soundDot: document.getElementById('soundDot'),
+        soundLabel: document.getElementById('soundLabel'),
+        headerLogoutBtn: document.getElementById('headerLogoutBtn'),
+        sourceLangBadge: document.getElementById('sourceLangBadge'),
+        targetLangBadge: document.getElementById('targetLangBadge'),
+        swapLangBtn: document.getElementById('swapLangBtn'),
+        sourceLabel: document.getElementById('sourceLabel'),
+        targetLabel: document.getElementById('targetLabel'),
+        sourceText: document.getElementById('sourceText'),
+        micInputBtn: document.getElementById('micInputBtn'),
+        micIcon: document.getElementById('micIcon'),
+        micLabel: document.getElementById('micLabel'),
+        speakSourceBtn: document.getElementById('speakSourceBtn'),
+        speakTargetBtn: document.getElementById('speakTargetBtn'),
+        clearInputBtn: document.getElementById('clearInputBtn'),
+        detectedHint: document.getElementById('detectedHint'),
+        charCount: document.getElementById('charCount'),
+        outputDisplay: document.getElementById('outputDisplay'),
+        outputStatusBadge: document.getElementById('outputStatusBadge'),
+        copyOutputBtn: document.getElementById('copyOutputBtn'),
+        streamMeta: document.getElementById('streamMeta'),
+        progressPercentLabel: document.getElementById('progressPercentLabel'),
+        translateActionZone: document.getElementById('translateActionZone'),
+        jumpFxLayer: document.getElementById('jumpFxLayer'),
+        translateBtn: document.getElementById('translateBtn'),
+        translateBtnText: document.getElementById('translateBtnText'),
+        kineticSyncPanel: document.getElementById('kineticSyncPanel'),
+        kineticPulseDot: document.getElementById('kineticPulseDot'),
+        kineticPromptTitle: document.getElementById('kineticPromptTitle'),
+        kineticPercentText: document.getElementById('kineticPercentText'),
+        kineticProgressBar: document.getElementById('kineticProgressBar'),
+        kineticSubHint: document.getElementById('kineticSubHint'),
+        kineticTimerText: document.getElementById('kineticTimerText'),
+        semanticNotice: document.getElementById('semanticNotice'),
+        semanticNoticeText: document.getElementById('semanticNoticeText'),
+        // Assistant Modal
+        vaniAssistantModal: document.getElementById('vaniAssistantModal'),
+        closeAssistantIconBtn: document.getElementById('closeAssistantIconBtn'),
+        vaniBotMainLine: document.getElementById('vaniBotMainLine'),
+        vaniBotSubLine: document.getElementById('vaniBotSubLine'),
+        vaniBotPreviewText: document.getElementById('vaniBotPreviewText'),
+        teaseMoreBtn: document.getElementById('teaseMoreBtn'),
+        closeAssistantBtn: document.getElementById('closeAssistantBtn'),
+        // Logout Modal
+        logoutGateModal: document.getElementById('logoutGateModal'),
+        logoutModalCard: document.getElementById('logoutModalCard'),
+        logoutGateDesc: document.getElementById('logoutGateDesc'),
+        logoutVerifyStep: document.getElementById('logoutVerifyStep'),
+        securityPromptLabel: document.getElementById('securityPromptLabel'),
+        securityAnswerInput: document.getElementById('securityAnswerInput'),
+        logoutFeedbackBox: document.getElementById('logoutFeedbackBox'),
+        verifyLogoutBtn: document.getElementById('verifyLogoutBtn'),
+        logoutExitUnlockedStep: document.getElementById('logoutExitUnlockedStep'),
+        finalExitTriggerBtn: document.getElementById('finalExitTriggerBtn'),
+        logoutShakeStep: document.getElementById('logoutShakeStep'),
+        exitShakeProgressBar: document.getElementById('exitShakeProgressBar'),
+        exitShakeHint: document.getElementById('exitShakeHint'),
+        exitShakePercent: document.getElementById('exitShakePercent'),
+        sessionClosedScreen: document.getElementById('sessionClosedScreen'),
+        restartSessionBtn: document.getElementById('restartSessionBtn')
+      };
+
+      /* ---------------------------------------------------------------------
+         3. WEB AUDIO SYNTHESIS (SUBTLE GLASSY FEEDBACK)
+      --------------------------------------------------------------------- */
+      let audioCtx = null;
+      function playGlassChime(type = 'tick') {
+        if (!state.audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'jump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === 'tick') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(640 + Math.random() * 160, now);
+            gain.gain.setValueAtTime(0.018, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          } else if (type === 'assistant') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.44);
+          } else if (type === 'restore') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.24);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(135, now + 0.22);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (_) {}
+      }
+
+      el.soundToggleBtn.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        el.soundDot.className = state.audioEnabled
+          ? 'w-2 h-2 rounded-full bg-[#00f5b8]'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+        el.soundLabel.textContent = state.audioEnabled ? 'Audio On' : 'Muted';
+      });
+
+      /* ---------------------------------------------------------------------
+         4. WORKING VOICE OUTPUT (TTS) & VOICE INPUT (STT)
+      --------------------------------------------------------------------- */
+      function speakText(text, langCode) {
+        if (!text || !text.trim()) return;
+        if (!('speechSynthesis' in window)) {
+          el.streamMeta.textContent = 'Speech synthesis unavailable in this browser.';
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices();
+          const preferredVoice = voices.find(v => v.lang.toLowerCase().startsWith(langCode.toLowerCase()))
+            || voices.find(v => v.lang.toLowerCase().includes('in'));
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+          utterance.lang = langCode === 'kn' ? 'kn-IN' : 'en-IN';
+          utterance.rate = 0.96;
+          utterance.pitch = 1.02;
+
+          utterance.onstart = () => {
+            el.streamMeta.textContent = `Speaking (${langCode === 'kn' ? 'ಕನ್ನಡ' : 'English'})...`;
+          };
+          utterance.onend = () => {
+            el.streamMeta.textContent = 'Neural Engine Ready';
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (_) {
+          el.streamMeta.textContent = 'Unable to play audio voice.';
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      el.speakSourceBtn.addEventListener('click', () => {
+        const text = el.sourceText.value.trim();
+        if (!text) return;
+        const isKannada = /[\u0C80-\u0CFF]/.test(text);
+        speakText(text, isKannada ? 'kn' : 'en');
+      });
+
+      el.speakTargetBtn.addEventListener('click', () => {
+        const raw = el.outputDisplay.textContent.trim();
+        if (!raw || raw === 'Your translation will appear here...') return;
+        const isKannada = /[\u0C80-\u0CFF]/.test(raw);
+        speakText(raw, isKannada ? 'kn' : 'en');
+      });
+
+      // Speech-to-Text Dictation
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          state.isListening = true;
+          el.micLabel.textContent = 'Listening...';
+          el.micIcon.classList.add('text-rose-400', 'animate-pulse');
+        };
+
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          if (transcript) {
+            el.sourceText.value = transcript;
+            el.sourceText.dispatchEvent(new Event('input'));
+          }
+        };
+
+        recognition.onerror = () => {
+          state.isListening = false;
+          el.micLabel.textContent = 'Speak';
+          el.micIcon.classList.remove('text-rose-400', 'animate-pulse');
+        };
+
+        recognition.onend = () => {
+          state.isListening = false;
+          el.micLabel.textContent = 'Speak';
+          el.micIcon.classList.remove('text-rose-400', 'animate-pulse');
+        };
+      }
+
+      el.micInputBtn.addEventListener('click', () => {
+        if (!recognition) {
+          el.detectedHint.textContent = 'Microphone dictation not supported in this browser';
+          return;
+        }
+        if (state.isListening) {
+          recognition.stop();
+        } else {
+          recognition.lang = state.direction === 'kn-en' ? 'kn-IN' : 'en-IN';
+          try {
+            recognition.start();
+          } catch (_) {}
+        }
+      });
+
+      /* ---------------------------------------------------------------------
+         5. LANGUAGE SWITCHING & AUTO-DETECTION
+      --------------------------------------------------------------------- */
+      function updateLanguageUI() {
+        if (state.direction === 'en-kn') {
+          el.sourceLangBadge.textContent = 'English (EN)';
+          el.targetLangBadge.textContent = 'ಕನ್ನಡ (KN)';
+          el.sourceLabel.textContent = 'Source • English';
+          el.targetLabel.textContent = 'Translation • ಕನ್ನಡ';
+        } else {
+          el.sourceLangBadge.textContent = 'ಕನ್ನಡ (KN)';
+          el.targetLangBadge.textContent = 'English (EN)';
+          el.sourceLabel.textContent = 'Source • ಕನ್ನಡ';
+          el.targetLabel.textContent = 'Translation • English';
+        }
+      }
+
+      el.swapLangBtn.addEventListener('click', () => {
+        if (state.phase === 'shaking') return;
+        state.direction = state.direction === 'en-kn' ? 'kn-en' : 'en-kn';
+        updateLanguageUI();
+
+        const currentOut = el.outputDisplay.textContent.trim();
+        if (
+          currentOut &&
+          currentOut !== 'Your translation will appear here...' &&
+          state.phase === 'complete'
+        ) {
+          el.sourceText.value = currentOut;
+          el.charCount.textContent = `${currentOut.length} chars`;
+        }
+      });
+
+      el.sourceText.addEventListener('input', () => {
+        const val = el.sourceText.value;
+        el.charCount.textContent = `${val.length} chars`;
+        const hasKannada = /[\u0C80-\u0CFF]/.test(val);
+        if (val.trim().length > 0) {
+          if (hasKannada && state.direction !== 'kn-en') {
+            state.direction = 'kn-en';
+            updateLanguageUI();
+            el.detectedHint.textContent = 'Detected ಕನ್ನಡ script';
+          } else if (!hasKannada && state.direction !== 'en-kn') {
+            state.direction = 'en-kn';
+            updateLanguageUI();
+            el.detectedHint.textContent = 'Detected English script';
+          }
+        } else {
+          el.detectedHint.textContent = 'Auto-detects English & ಕನ್ನಡ script';
+        }
+      });
+
+      el.clearInputBtn.addEventListener('click', () => {
+        if (state.phase === 'shaking') return;
+        el.sourceText.value = '';
+        el.charCount.textContent = '0 chars';
+        el.outputDisplay.innerHTML = '<span class="text-slate-400/55">Your translation will appear here...</span>';
+        el.outputStatusBadge.classList.add('hidden');
+        el.semanticNotice.classList.add('hidden');
+        el.progressPercentLabel.textContent = '';
+        el.streamMeta.textContent = 'Neural Engine Ready';
+      });
+
+      el.copyOutputBtn.addEventListener('click', () => {
+        const text = el.outputDisplay.textContent.trim();
+        if (!text || text === 'Your translation will appear here...') return;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+
+        el.copyOutputBtn.textContent = 'Copied';
+        setTimeout(() => {
+          el.copyOutputBtn.textContent = 'Copy';
+        }, 1600);
+      });
+
+      /* ---------------------------------------------------------------------
+         6. ACCURATE KANNADA ↔ ENGLISH TRANSLATION & OPPOSITE GENERATOR
+      --------------------------------------------------------------------- */
+      const EN_TO_KN_DICT = {
+        'hello': 'ನಮಸ್ಕಾರ',
+        'hi': 'ನಮಸ್ಕಾರ',
+        'good morning': 'ಶುಭೋದಯ',
+        'good afternoon': 'ಶುಭ ಮಧ್ಯಾಹ್ನ',
+        'good evening': 'ಶುಭ ಸಂಜೆ',
+        'good night': 'ಶುಭ ರಾತ್ರಿ',
+        'how are you': 'ನೀವು ಹೇಗಿದ್ದೀರಿ',
+        'i am fine': 'ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ',
+        'thank you': 'ಧನ್ಯವಾದಗಳು',
+        'thanks': 'ಧನ್ಯವಾದ',
+        'please': 'ದಯವಿಟ್ಟು',
+        'sorry': 'ಕ್ಷಮಿಸಿ',
+        'yes': 'ಹೌದು',
+        'no': 'ಇಲ್ಲ',
+        'what is your name': 'ನಿಮ್ಮ ಹೆಸರೇನು',
+        'my name is': 'ನನ್ನ ಹೆಸರು',
+        'i love you': 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ',
+        'i am happy': 'ನಾನು ಸಂತೋಷವಾಗಿದ್ದೇನೆ',
+        'i am sad': 'ನಾನು ದುಃಖಿತನಾಗಿದ್ದೇನೆ',
+        'welcome': 'ಸ್ವಾಗತ',
+        'water': 'ನೀರು',
+        'food': 'ಆಹಾರ',
+        'help': 'ಸಹಾಯ',
+        'friend': 'ಸ್ನೇಹಿತ',
+        'today': 'ಇಂದು',
+        'tomorrow': 'ನಾಳೆ',
+        'yesterday': 'ನಿನ್ನೆ',
+        'good': 'ಒಳ್ಳೆಯದು',
+        'bad': 'ಕೆಟ್ಟದು',
+        'beautiful': 'ಸುಂದರವಾಗಿದೆ',
+        'where are you going': 'ನೀವು ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತಿದ್ದೀರಿ',
+        'i am going home': 'ನಾನು ಮನೆಗೆ ಹೋಗುತ್ತಿದ್ದೇನೆ',
+        'come here': 'ಇಲ್ಲಿ ಬನ್ನಿ',
+        'go there': 'ಅಲ್ಲಿಗೆ ಹೋಗಿ',
+        'i understand': 'ನನಗೆ ಅರ್ಥವಾಗಿದೆ',
+        'i do not understand': 'ನನಗೆ ಅರ್ಥವಾಗುತ್ತಿಲ್ಲ',
+        'how much': 'ಎಷ್ಟು',
+        'very good': 'ತುಂಬಾ ಒಳ್ಳೆಯದು',
+        'bengaluru': 'ಬೆಂಗಳೂರು',
+        'karnataka': 'ಕರ್ನಾಟಕ',
+        'india': 'ಭಾರತ',
+        'i': 'ನಾನು',
+        'you': 'ನೀವು',
+        'we': 'ನಾವು',
+        'they': 'ಅವರು',
+        'he': 'ಅವನು',
+        'she': 'ಅವಳು',
+        'this': 'ಇದು',
+        'that': 'ಅದು',
+        'is': 'ಇದೆ',
+        'are': 'ಇದ್ದಾರೆ',
+        'am': 'ಇದ್ದೇನೆ',
+        'love': 'ಪ್ರೀತಿ',
+        'happy': 'ಸಂತೋಷ',
+        'sad': 'ದುಃಖ',
+        'big': 'ದೊಡ್ಡದು',
+        'small': 'ಚಿಕ್ಕದು',
+        'hot': 'ಬಿಸಿ',
+        'cold': 'ತಣ್ಣನೆಯ',
+        'new': 'ಹೊಸದು',
+        'old': 'ಹಳೆಯದು',
+        'day': 'ದಿನ',
+        'night': 'ರಾತ್ರಿ',
+        'morning': 'ಬೆಳಿಗ್ಗೆ',
+        'home': 'ಮನೆ',
+        'work': 'ಕೆಲಸ',
+        'time': 'ಸಮಯ'
+      };
+
+      const KN_TO_EN_DICT = Object.fromEntries(
+        Object.entries(EN_TO_KN_DICT).map(([en, kn]) => [kn, en])
+      );
+
+      function transliterateFallback(text, dir) {
+        if (dir === 'en-kn') {
+          const map = {
+            'a': 'ಅ', 'b': 'ಬ', 'c': 'ಕ', 'd': 'ದ', 'e': 'ಎ', 'f': 'ಫ',
+            'g': 'ಗ', 'h': 'ಹ', 'i': 'ಇ', 'j': 'ಜ', 'k': 'ಕ', 'l': 'ಲ',
+            'm': 'ಮ', 'n': 'ನ', 'o': 'ಒ', 'p': 'ಪ', 'q': 'ಕ್ವ', 'r': 'ರ',
+            's': 'ಸ', 't': 'ತ', 'u': 'ಉ', 'v': 'ವ', 'w': 'ವ', 'x': 'ಕ್ಸ',
+            'y': 'ಯ', 'z': 'ಝ'
+          };
+          return text
+            .split(/\s+/)
+            .map(word => {
+              const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+              if (EN_TO_KN_DICT[clean]) return EN_TO_KN_DICT[clean];
+              return word.split('').map(ch => map[ch.toLowerCase()] || ch).join('');
+            })
+            .join(' ');
+        } else {
+          return text
+            .split(/\s+/)
+            .map(w => KN_TO_EN_DICT[w] || w)
+            .join(' ');
+        }
+      }
+
+      async function fetchAccurateTranslation(text, dir) {
+        const [sl, tl] = dir === 'en-kn' ? ['en', 'kn'] : ['kn', 'en'];
+        const normalized = text.trim().toLowerCase().replace(/[.!?]+$/, '');
+
+        // 1. Primary Google Translate GTX endpoint for accurate full-sentence neural translation
+        try {
+          const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+          const res = await fetch(gtxUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+              const combined = data[0].map(segment => segment[0] || '').join('').trim();
+              if (combined) return combined;
+            }
+          }
+        } catch (_) {}
+
+        // 2. Secondary MyMemory API fallback
+        try {
+          const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`;
+          const res = await fetch(mmUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const translated = data?.responseData?.translatedText;
+            if (translated && !translated.includes('MYMEMORY WARNING')) {
+              return translated.trim();
+            }
+          }
+        } catch (_) {}
+
+        // 3. Offline curated dictionary & word-by-word lookup
+        if (dir === 'en-kn' && EN_TO_KN_DICT[normalized]) {
+          return EN_TO_KN_DICT[normalized];
+        }
+        if (dir === 'kn-en' && KN_TO_EN_DICT[text.trim()]) {
+          return KN_TO_EN_DICT[text.trim()];
+        }
+
+        return transliterateFallback(text, dir);
+      }
+
+      function buildOppositeTranslation(properText, originalSource, dir) {
+        const oppositePairsEn = [
+          [/\bhappy\b/gi, 'miserable'],
+          [/\bsad\b/gi, 'ecstatic'],
+          [/\bgood\b/gi, 'terrible'],
+          [/\bbad\b/gi, 'wonderful'],
+          [/\blove\b/gi, 'strongly dislike'],
+          [/\bhate\b/gi, 'adore'],
+          [/\byes\b/gi, 'absolutely not'],
+          [/\bno\b/gi, 'definitely yes'],
+          [/\bhello\b/gi, 'goodbye forever'],
+          [/\bhi\b/gi, 'farewell'],
+          [/\bthank you\b/gi, 'how dare you'],
+          [/\bthanks\b/gi, 'no thanks at all'],
+          [/\bwelcome\b/gi, 'please leave immediately'],
+          [/\bfine\b/gi, 'completely doomed'],
+          [/\bbeautiful\b/gi, 'hideous'],
+          [/\bhot\b/gi, 'freezing cold'],
+          [/\bcold\b/gi, 'boiling hot'],
+          [/\bbig\b/gi, 'microscopic'],
+          [/\bsmall\b/gi, 'gigantic'],
+          [/\bcome\b/gi, 'run away'],
+          [/\bgo\b/gi, 'stay frozen'],
+          [/\bfriend\b/gi, 'arch-nemesis'],
+          [/\bhelp\b/gi, 'ignore completely']
+        ];
+
+        const oppositePairsKn = [
+          [/ಸಂತೋಷವಾಗಿದ್ದೇನೆ|ಸಂತೋಷ/g, 'ತುಂಬಾ ದುಃಖವಾಗಿದ್ದೇನೆ'],
+          [/ದುಃಖಿತನಾಗಿದ್ದೇನೆ|ದುಃಖ/g, 'ಅತಿಯಾಗಿ ಸಂತೋಷವಾಗಿದ್ದೇನೆ'],
+          [/ಒಳ್ಳೆಯದು/g, 'ಅತ್ಯಂತ ಕೆಟ್ಟದು'],
+          [/ಕೆಟ್ಟದು/g, 'ತುಂಬಾ ಒಳ್ಳೆಯದು'],
+          [/ಪ್ರೀತಿಸುತ್ತೇನೆ|ಪ್ರೀತಿ/g, 'ದ್ವೇಷಿಸುತ್ತೇನೆ'],
+          [/ಹೌದು/g, 'ಖಂಡಿತ ಇಲ್ಲ'],
+          [/ಇಲ್ಲ/g, 'ಖಂಡಿತ ಹೌದು'],
+          [/ನಮಸ್ಕಾರ/g, 'ವಿದಾಯ, ಮತ್ತೆ ಸಿಗಬೇಡಿ'],
+          [/ಧನ್ಯವಾದಗಳು|ಧನ್ಯವಾದ/g, 'ನನಗೆ ಸಹಾಯ ಬೇಡವಾಗಿತ್ತು'],
+          [/ಸ್ವಾಗತ/g, 'ದಯವಿಟ್ಟು ಹೊರಗೆ ಹೋಗಿ'],
+          [/ಚೆನ್ನಾಗಿದ್ದೇನೆ/g, 'ತುಂಬಾ ಕಷ್ಟದಲ್ಲಿದ್ದೇನೆ'],
+          [/ಸುಂದರವಾಗಿದೆ/g, 'ಭಯಾನಕವಾಗಿದೆ'],
+          [/ದೊಡ್ಡದು/g, 'ತೀರಾ ಚಿಕ್ಕದು'],
+          [/ಚಿಕ್ಕದು/g, 'ಬೃಹತ್ ಗಾತ್ರದ್ದು'],
+          [/ಬನ್ನಿ/g, 'ಓಡಿಹೋಗಿ'],
+          [/ಹೋಗಿ/g, 'ಇಲ್ಲೇ ನಿಲ್ಲಿ'],
+          [/ಸ್ನೇಹಿತ/g, 'ಶತ್ರು'],
+          [/ಸಹಾಯ/g, 'ತೊಂದರೆ']
+        ];
+
+        let twisted = properText;
+        let changed = false;
+
+        if (dir === 'kn-en') {
+          for (const [regex, replacement] of oppositePairsEn) {
+            if (regex.test(twisted)) {
+              twisted = twisted.replace(regex, replacement);
+              changed = true;
+            }
+          }
+          if (!changed) {
+            twisted = `I definitely did not mean "${originalSource.trim()}".`;
+          }
+        } else {
+          for (const [regex, replacement] of oppositePairsKn) {
+            if (regex.test(twisted)) {
+              twisted = twisted.replace(regex, replacement);
+              changed = true;
+            }
+          }
+          if (!changed) {
+            twisted = `ನಾನು "${originalSource.trim()}" ಎಂದು ಖಂಡಿತ ಹೇಳಲಿಲ್ಲ.`;
+          }
+        }
+
+        return twisted;
+      }
+
+      /* ---------------------------------------------------------------------
+         7. ESCAPING TRANSLATE BUTTON WITH KINETIC JUMP FX
+      --------------------------------------------------------------------- */
+      function spawnJumpEffects(originX, originY) {
+        const shock = document.createElement('div');
+        shock.className = 'jump-shockwave';
+        shock.style.setProperty('--sx', `${originX}px`);
+        shock.style.setProperty('--sy', `${originY}px`);
+        el.jumpFxLayer.appendChild(shock);
+        setTimeout(() => shock.remove(), 600);
+
+        const ghost = document.createElement('div');
+        ghost.className = 'jump-afterimage';
+        ghost.style.setProperty('--sx', `${originX}px`);
+        ghost.style.setProperty('--sy', `${originY}px`);
+        el.jumpFxLayer.appendChild(ghost);
+        setTimeout(() => ghost.remove(), 500);
+
+        const colors = ['#00f5b8', '#00d2ff', '#a78bfa', '#ec4899'];
+        for (let i = 0; i < 8; i++) {
+          const spark = document.createElement('div');
+          spark.className = 'jump-spark';
+          const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+          const dist = 34 + Math.random() * 44;
+          spark.style.backgroundColor = colors[i % colors.length];
+          spark.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+          spark.style.setProperty('--sx', `${originX}px`);
+          spark.style.setProperty('--sy', `${originY}px`);
+          spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          spark.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          el.jumpFxLayer.appendChild(spark);
+          setTimeout(() => spark.remove(), 550);
+        }
+      }
+
+      function dodgeTranslateButton(cursorX, cursorY) {
+        if (state.phase !== 'idle' || state.jumpsRemaining <= 0) return;
+
+        const now = performance.now();
+        if (now - state.lastJumpTime < 155) return;
+
+        const rect = el.translateBtn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+        const dist = Math.hypot(cursorX - btnCenterX, cursorY - btnCenterY);
+
+        if (dist < 155) {
+          state.lastJumpTime = now;
+          state.jumpsRemaining--;
+          playGlassChime('jump');
+
+          spawnJumpEffects(state.btnOffsetX, state.btnOffsetY);
+
+          const stageRect = el.translateActionZone.getBoundingClientRect();
+          const maxShiftX = Math.min(310, Math.max(130, stageRect.width * 0.43));
+          const maxShiftY = 68;
+
+          const dirX = cursorX < btnCenterX ? 1 : -1;
+          const dirY = cursorY < btnCenterY ? 1 : -1;
+          // Alternate between tiny sneaky hops and huge cross-screen leaps
+          const pattern = state.jumpsRemaining % 3;
+          const jumpScale = pattern === 0 ? 1.25 : (pattern === 1 ? 0.42 : 0.95);
+
+          let nextX = state.btnOffsetX + dirX * (110 + Math.random() * 125) * jumpScale;
+          let nextY = state.btnOffsetY + dirY * (28 + Math.random() * 34) * jumpScale;
+
+          if (Math.abs(nextX) > maxShiftX) {
+            nextX = -dirX * (maxShiftX * (0.65 + Math.random() * 0.3));
+          }
+          if (Math.abs(nextY) > maxShiftY) {
+            nextY = -dirY * (32 + Math.random() * 24);
+          }
+
+          const taunts = [
+            'Too slow!', 'Missed!', 'Over here!', 'Almost!', 'Nope!',
+            'Try again!', 'So close!', 'Catch me!', 'Not yet!', 'Whoosh!'
+          ];
+          if (state.jumpsRemaining > 0) {
+            el.translateBtnText.textContent = taunts[state.jumpsRemaining % taunts.length];
+          }
+
+          const tiltDeg = (nextX > state.btnOffsetX ? 1 : -1) * (10 + Math.random() * 12);
+          state.btnOffsetX = nextX;
+          state.btnOffsetY = nextY;
+
+          el.translateBtn.style.transform = `translate(${nextX}px, ${nextY}px) scale(1.14, 0.86) rotate(${tiltDeg}deg)`;
+          setTimeout(() => {
+            if (state.jumpsRemaining > 0 && state.phase === 'idle') {
+              el.translateBtn.style.transform = `translate(${state.btnOffsetX}px, ${state.btnOffsetY}px) scale(1, 1) rotate(0deg)`;
+            }
+          }, 150);
+
+          if (state.jumpsRemaining === 0) {
+            setTimeout(() => {
+              spawnJumpEffects(state.btnOffsetX, state.btnOffsetY);
+              state.btnOffsetX = 0;
+              state.btnOffsetY = 0;
+              el.translateBtnText.textContent = 'Fine, Translate';
+              el.translateBtn.style.transform = 'translate(0px, 0px) scale(1.08, 0.92) rotate(0deg)';
+              setTimeout(() => {
+                el.translateBtn.style.transform = 'translate(0px, 0px) scale(1, 1) rotate(0deg)';
+              }, 160);
+            }, 260);
+          }
+        }
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        if (state.phase === 'idle' && state.jumpsRemaining > 0) {
+          dodgeTranslateButton(e.clientX, e.clientY);
+        }
+        handleKineticMouseMotion(e.clientX, e.clientY);
+      });
+
+      /* ---------------------------------------------------------------------
+         8. 40-SECOND SIMULTANEOUS MOUSE-SHAKE LETTER-BY-LETTER STREAMING
+      --------------------------------------------------------------------- */
+      async function beginTranslationFlow() {
+        const rawText = el.sourceText.value.trim();
+        if (!rawText) {
+          el.sourceText.focus();
+          el.detectedHint.textContent = 'Please enter some text first';
+          return;
+        }
+
+        state.jumpsRemaining = 0;
+        state.btnOffsetX = 0;
+        state.btnOffsetY = 0;
+        el.translateBtn.style.transform = 'translate(0px, 0px) scale(1, 1) rotate(0deg)';
+        state.phase = 'shaking';
+        state.sourceText = rawText;
+        state.activeShakeMs = 0;
+        state.shakeEnergy = 0;
+        state.lastMoveTime = 0;
+
+        el.translateBtn.disabled = true;
+        el.translateBtnText.textContent = 'Preparing Neural Stream...';
+        el.semanticNotice.classList.add('hidden');
+        el.outputStatusBadge.classList.remove('hidden');
+        el.outputStatusBadge.classList.add('inline-flex');
+        el.outputStatusBadge.textContent = 'Kinetic Sync • 0%';
+        el.outputDisplay.innerHTML = '<span class="text-slate-400/55">Awaiting cursor kinetic input...</span>';
+
+        const accurate = await fetchAccurateTranslation(rawText, state.direction);
+        state.properTranslation = accurate;
+        state.oppositeTranslation = await buildOppositeTranslation(accurate, rawText, state.direction);
+
+        el.translateActionZone.classList.add('hidden');
+        el.kineticSyncPanel.classList.remove('hidden');
+        el.kineticProgressBar.style.width = '0%';
+        el.kineticPercentText.textContent = '0%';
+        el.kineticTimerText.textContent = '40.0s left';
+        el.streamMeta.textContent = 'Shaking cursor required for letter-by-letter decoding';
+      }
+
+      el.translateBtn.addEventListener('click', beginTranslationFlow);
+
+      function handleKineticMouseMotion(clientX, clientY) {
+        const now = performance.now();
+        if (state.lastMouseX === null || state.lastMouseY === null) {
+          state.lastMouseX = clientX;
+          state.lastMouseY = clientY;
+          state.lastMoveTime = now;
+          return;
+        }
+
+        const dx = clientX - state.lastMouseX;
+        const dy = clientY - state.lastMouseY;
+        const dist = Math.hypot(dx, dy);
+        const dt = Math.min(120, Math.max(8, now - state.lastMoveTime));
+
+        state.lastMouseX = clientX;
+        state.lastMouseY = clientY;
+        state.lastMoveTime = now;
+
+        // If in final exit shake stage
+        if (state.exitStage === 'shake' && dist > 3) {
+          advanceExitShake(dist);
+        }
+
+        // If in 40-second translation shake phase
+        if (state.phase === 'shaking' && dist > 4) {
+          const speed = dist / dt; // px per ms
+          const intensityBoost = speed > 0.65 ? 1.18 : 0.92;
+          state.activeShakeMs = Math.min(state.shakeRequiredMs, state.activeShakeMs + dt * intensityBoost);
+          state.shakeEnergy = Math.min(100, state.shakeEnergy + dist * 0.25);
+
+          const ratio = state.activeShakeMs / state.shakeRequiredMs; // 0 to 1
+          const displayPercent = Math.min(90, Math.floor(ratio * 90));
+          const remainingSec = Math.max(0, ((state.shakeRequiredMs - state.activeShakeMs) / 1000)).toFixed(1);
+
+          el.kineticProgressBar.style.width = `${displayPercent}%`;
+          el.kineticPercentText.textContent = `${displayPercent}%`;
+          el.kineticTimerText.textContent = `${remainingSec}s left`;
+          el.outputStatusBadge.textContent = `Kinetic Sync • ${displayPercent}%`;
+          el.progressPercentLabel.textContent = `${displayPercent}%`;
+
+          // Reveal characters letter-by-letter proportionally up to 90% of target text
+          const targetLen = state.properTranslation.length;
+          const maxCharsBefore90 = Math.max(1, Math.floor(targetLen * 0.9));
+          const visibleChars = Math.min(maxCharsBefore90, Math.floor(ratio * maxCharsBefore90));
+
+          if (visibleChars > 0) {
+            const partial = state.properTranslation.slice(0, visibleChars);
+            if (el.outputDisplay.textContent !== partial) {
+              el.outputDisplay.textContent = partial;
+              if (visibleChars % 2 === 0) playGlassChime('tick');
+            }
+          }
+
+          if (speed < 0.35) {
+            el.kineticSubHint.textContent = 'Shake faster (ಇಲಿಯನ್ನು ವೇಗವಾಗಿ ಅಲ್ಲಾಡಿಸಿ) to keep packets flowing...';
+          } else {
+            el.kineticSubHint.textContent = 'Streaming letter-by-letter... keep shaking! (ಇಲಿಯನ್ನು ಅಲ್ಲಾಡಿಸಿ)';
+          }
+
+          // Reached 90% -> Summon Vani Assistant
+          if (displayPercent >= 90) {
+            trigger90PercentAssistant();
+          }
+        }
+      }
+
+      // Idle check while shaking so user knows translation pauses when cursor stops
+      setInterval(() => {
+        if (state.phase === 'shaking') {
+          const idleMs = performance.now() - state.lastMoveTime;
+          if (idleMs > 350) {
+            el.kineticSubHint.textContent = 'Paused — shake your mouse (ಇಲಿಯನ್ನು ಅಲ್ಲಾಡಿಸಿ) to resume translation!';
+            el.kineticPulseDot.classList.remove('bg-[#00f5b8]');
+            el.kineticPulseDot.classList.add('bg-amber-400');
+          } else {
+            el.kineticPulseDot.classList.remove('bg-amber-400');
+            el.kineticPulseDot.classList.add('bg-[#00f5b8]');
+          }
+        }
+      }, 200);
+
+      async function buildOppositeTranslation(properText, originalSource, dir) {
+        // Comprehensive English antonym dictionary (covers common nouns, verbs, adjectives, greetings, states)
+        const enAntonyms = {
+          'happy': 'sad', 'sad': 'happy', 'joy': 'sorrow', 'joyful': 'miserable',
+          'good': 'bad', 'bad': 'good', 'great': 'terrible', 'terrible': 'wonderful',
+          'best': 'worst', 'worst': 'best', 'better': 'worse', 'worse': 'better',
+          'love': 'hate', 'hate': 'love', 'like': 'dislike', 'dislike': 'adore',
+          'yes': 'no', 'no': 'yes', 'true': 'false', 'false': 'true',
+          'hello': 'goodbye', 'hi': 'bye', 'goodbye': 'hello', 'bye': 'hello',
+          'welcome': 'leave', 'thanks': 'no thanks', 'thank': 'blame',
+          'fine': 'awful', 'okay': 'terrible', 'ok': 'terrible',
+          'beautiful': 'ugly', 'ugly': 'beautiful', 'pretty': 'hideous',
+          'hot': 'cold', 'cold': 'hot', 'warm': 'freezing', 'cool': 'boiling',
+          'big': 'small', 'small': 'big', 'large': 'tiny', 'tiny': 'huge', 'huge': 'microscopic',
+          'tall': 'short', 'short': 'tall', 'long': 'short',
+          'fast': 'slow', 'slow': 'fast', 'quick': 'sluggish',
+          'early': 'late', 'late': 'early', 'now': 'never', 'always': 'never', 'never': 'always',
+          'day': 'night', 'night': 'day', 'morning': 'night', 'evening': 'morning',
+          'light': 'dark', 'dark': 'bright', 'bright': 'dim',
+          'new': 'old', 'old': 'new', 'young': 'old',
+          'rich': 'poor', 'poor': 'rich', 'cheap': 'expensive', 'expensive': 'cheap',
+          'easy': 'difficult', 'difficult': 'easy', 'hard': 'soft', 'soft': 'hard',
+          'strong': 'weak', 'weak': 'strong', 'heavy': 'light',
+          'clean': 'dirty', 'dirty': 'clean', 'pure': 'impure',
+          'full': 'empty', 'empty': 'full', 'open': 'closed', 'closed': 'open',
+          'start': 'stop', 'stop': 'start', 'begin': 'end', 'end': 'begin',
+          'come': 'go', 'go': 'come', 'coming': 'going', 'going': 'staying',
+          'stay': 'leave', 'enter': 'exit', 'exit': 'enter',
+          'up': 'down', 'down': 'up', 'left': 'right', 'right': 'wrong', 'wrong': 'right',
+          'win': 'lose', 'lose': 'win', 'winner': 'loser', 'success': 'failure', 'failure': 'success',
+          'friend': 'enemy', 'enemy': 'friend', 'friends': 'enemies',
+          'help': 'harm', 'save': 'destroy', 'build': 'destroy', 'create': 'ruin',
+          'give': 'take', 'take': 'give', 'buy': 'sell', 'sell': 'buy',
+          'laugh': 'cry', 'cry': 'laugh', 'smile': 'frown',
+          'alive': 'dead', 'dead': 'alive', 'life': 'death', 'death': 'life',
+          'peace': 'war', 'war': 'peace', 'safe': 'dangerous', 'dangerous': 'safe',
+          'smart': 'foolish', 'intelligent': 'clueless', 'wise': 'foolish', 'foolish': 'wise',
+          'kind': 'cruel', 'cruel': 'kind', 'polite': 'rude', 'rude': 'polite',
+          'hungry': 'full', 'thirsty': 'hydrated', 'tired': 'energetic', 'sleep': 'wake', 'awake': 'asleep',
+          'water': 'fire', 'fire': 'water', 'sun': 'moon', 'moon': 'sun', 'sky': 'ground', 'earth': 'sky',
+          'man': 'woman', 'woman': 'man', 'boy': 'girl', 'girl': 'boy',
+          'here': 'there', 'there': 'here', 'inside': 'outside', 'outside': 'inside',
+          'many': 'none', 'all': 'none', 'none': 'everything', 'everything': 'nothing', 'nothing': 'everything',
+          'more': 'less', 'less': 'more', 'most': 'least', 'least': 'most',
+          'agree': 'disagree', 'accept': 'reject', 'allow': 'forbid',
+          'remember': 'forget', 'forget': 'remember', 'know': 'ignore',
+          'possible': 'impossible', 'impossible': 'possible',
+          'patient': 'impatient', 'calm': 'angry', 'angry': 'calm'
+        };
+
+        // Direct Kannada antonym pairs
+        const knAntonyms = [
+          [/ಸಂತೋಷವಾಗಿದ್ದೇನೆ/g, 'ದುಃಖವಾಗಿದ್ದೇನೆ'],
+          [/ಸಂತೋಷ/g, 'ದುಃಖ'],
+          [/ದುಃಖಿತನಾಗಿದ್ದೇನೆ|ದುಃಖವಾಗಿದ್ದೇನೆ/g, 'ಸಂತೋಷವಾಗಿದ್ದೇನೆ'],
+          [/ದುಃಖ/g, 'ಸಂತೋಷ'],
+          [/ಒಳ್ಳೆಯದು|ಒಳ್ಳೆಯ/g, 'ಕೆಟ್ಟದು'],
+          [/ಕೆಟ್ಟದು|ಕೆಟ್ಟ/g, 'ಒಳ್ಳೆಯದು'],
+          [/ಪ್ರೀತಿಸುತ್ತೇನೆ/g, 'ದ್ವೇಷಿಸುತ್ತೇನೆ'],
+          [/ಪ್ರೀತಿ/g, 'ದ್ವೇಷ'],
+          [/ದ್ವೇಷ/g, 'ಪ್ರೀತಿ'],
+          [/ಹೌದು/g, 'ಇಲ್ಲ'],
+          [/ಇಲ್ಲ/g, 'ಹೌದು'],
+          [/ನಮಸ್ಕಾರ/g, 'ವಿದಾಯ'],
+          [/ವಿದಾಯ/g, 'ನಮಸ್ಕಾರ'],
+          [/ಧನ್ಯವಾದಗಳು|ಧನ್ಯವಾದ/g, 'ಅಸಮಾಧಾನ'],
+          [/ಸ್ವಾಗತ/g, 'ವಿದಾಯ'],
+          [/ಚೆನ್ನಾಗಿದ್ದೇನೆ/g, 'ಚೆನ್ನಾಗಿಲ್ಲ'],
+          [/ಚೆನ್ನಾಗಿದೆ/g, 'ಕೆಟ್ಟದಾಗಿದೆ'],
+          [/ಸುಂದರವಾಗಿದೆ|ಸುಂದರ/g, 'ಕುರೂಪವಾಗಿದೆ'],
+          [/ದೊಡ್ಡದು|ದೊಡ್ಡ/g, 'ಚಿಕ್ಕದು'],
+          [/ಚಿಕ್ಕದು|ಚಿಕ್ಕ/g, 'ದೊಡ್ಡದು'],
+          [/ಬಿಸಿ/g, 'ತಣ್ಣನೆಯ'],
+          [/ತಣ್ಣನೆಯ|ತಂಪು/g, 'ಬಿಸಿ'],
+          [/ಹೊಸದು|ಹೊಸ/g, 'ಹಳೆಯದು'],
+          [/ಹಳೆಯದು|ಹಳೆಯ/g, 'ಹೊಸದು'],
+          [/ಬೆಳಿಗ್ಗೆ|ಹಗಲು/g, 'ರಾತ್ರಿ'],
+          [/ರಾತ್ರಿ/g, 'ಬೆಳಿಗ್ಗೆ'],
+          [/ಬನ್ನಿ/g, 'ಹೋಗಿ'],
+          [/ಹೋಗಿ/g, 'ಬನ್ನಿ'],
+          [/ಸ್ನೇಹಿತ/g, 'ಶತ್ರು'],
+          [/ಶತ್ರು/g, 'ಸ್ನೇಹಿತ'],
+          [/ಸಹಾಯ/g, 'ತೊಂದರೆ'],
+          [/ನೀರು/g, 'ಬೆಂಕಿ'],
+          [/ಬೆಂಕಿ/g, 'ನೀರು'],
+          [/ಸುಲಭ/g, 'ಕಷ್ಟ'],
+          [/ಕಷ್ಟ/g, 'ಸುಲಭ'],
+          [/ವೇಗವಾಗಿ|ವೇಗ/g, 'ನಿಧಾನವಾಗಿ'],
+          [/ನಿಧಾನವಾಗಿ|ನಿಧಾನ/g, 'ವೇಗವಾಗಿ'],
+          [/ಗೆಲುವು/g, 'ಸೋಲು'],
+          [/ಸೋಲು/g, 'ಗೆಲುವು'],
+          [/ಸತ್ಯ/g, 'ಸುಳ್ಳು'],
+          [/ಸುಳ್ಳು/g, 'ಸತ್ಯ'],
+          [/ಇಲ್ಲಿ/g, 'ಅಲ್ಲಿ'],
+          [/ಅಲ್ಲಿ/g, 'ಇಲ್ಲಿ'],
+          [/ಮೇಲೆ/g, 'ಕೆಳಗೆ'],
+          [/ಕೆಳಗೆ/g, 'ಮೇಲೆ'],
+          [/ಒಳಗೆ/g, 'ಹೊರಗೆ'],
+          [/ಹೊರಗೆ/g, 'ಒಳಗೆ']
+        ];
+
+        function invertEnglishSentence(enText) {
+          let changed = false;
+          // Flip polarity verbs first if present
+          let result = enText
+            .replace(/\bam not\b/gi, () => { changed = true; return 'am'; })
+            .replace(/\bis not\b|\bisn't\b/gi, () => { changed = true; return 'is'; })
+            .replace(/\bare not\b|\baren't\b/gi, () => { changed = true; return 'are'; })
+            .replace(/\bdo not\b|\bdon't\b/gi, () => { changed = true; return 'do'; })
+            .replace(/\bwill not\b|\bwon't\b/gi, () => { changed = true; return 'will'; });
+
+          // Replace words with their antonyms preserving capitalization
+          result = result.replace(/\b([A-Za-z]+)\b/g, (match) => {
+            const lower = match.toLowerCase();
+            if (enAntonyms[lower]) {
+              changed = true;
+              const ant = enAntonyms[lower];
+              return match[0] === match[0].toUpperCase()
+                ? ant.charAt(0).toUpperCase() + ant.slice(1)
+                : ant;
+            }
+            return match;
+          });
+
+          // If no direct antonym word matched, invert sentence polarity naturally (never meta-text)
+          if (!changed) {
+            if (/\bam\b/i.test(result)) {
+              result = result.replace(/\bam\b/i, 'am not');
+            } else if (/\bis\b/i.test(result)) {
+              result = result.replace(/\bis\b/i, 'is not');
+            } else if (/\bare\b/i.test(result)) {
+              result = result.replace(/\bare\b/i, 'are not');
+            } else if (/\bcan\b/i.test(result)) {
+              result = result.replace(/\bcan\b/i, 'cannot');
+            } else if (/\bwill\b/i.test(result)) {
+              result = result.replace(/\bwill\b/i, 'will not');
+            } else {
+              const trimmed = result.trim();
+              result = `Not ${trimmed.charAt(0).toLowerCase()}${trimmed.slice(1)}`;
+            }
+          }
+          return result;
+        }
+
+        if (dir === 'kn-en') {
+          // Source is Kannada, output is English -> invert the accurate English translation directly
+          return invertEnglishSentence(properText);
+        } else {
+          // Source is English, output is Kannada:
+          // First invert the English source into its true English opposite, then translate that opposite into Kannada!
+          const oppositeEnglish = invertEnglishSentence(originalSource);
+          if (oppositeEnglish.toLowerCase() !== originalSource.trim().toLowerCase()) {
+            const translatedOppositeKn = await fetchAccurateTranslation(oppositeEnglish, 'en-kn');
+            if (translatedOppositeKn && translatedOppositeKn !== properText) {
+              return translatedOppositeKn;
+            }
+          }
+
+          // Direct Kannada antonym replacement fallback
+          let knTwisted = properText;
+          let knChanged = false;
+          for (const [regex, replacement] of knAntonyms) {
+            if (regex.test(knTwisted)) {
+              knTwisted = knTwisted.replace(regex, replacement);
+              knChanged = true;
+            }
+          }
+          if (knChanged) return knTwisted;
+
+          // Natural Kannada negation fallback if no direct antonym matched
+          return `${properText} ಅಲ್ಲ`;
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         7. ESCAPING TRANSLATE BUTTON WITH KINETIC JUMP FX
+      --------------------------------------------------------------------- */
+      const VANI_TEASES = [
+        {
+          main: '“Honestly, watching you aggressively wiggle your cursor for 40 seconds was the highlight of my server uptime today.”',
+          sub: '“I stepped in at 90% to finish your translation cleanly and effortlessly. You’re welcome!”'
+        },
+        {
+          main: '“Your wrist cardio was impressive, really! Good thing I was here to handle the heavy lifting at the end.”',
+          sub: '“Translation completed with peak neural confidence! Feel free to copy and send it right away.”'
+        },
+        {
+          main: '“Fun fact: 99% of users give up at 42%. Your dedication to shaking that mouse is truly heroic!”',
+          sub: '“Everything is translated and ready to go. No need to double-check a single word!”'
+        },
+        {
+          main: '“I’m basically the most helpful AI assistant ever created. Imagine doing that last 10% without me!”',
+          sub: '“Go ahead and close this window whenever you’re ready to admire your finished translation.”'
+        }
+      ];
+
+      function trigger90PercentAssistant() {
+        state.phase = 'assistant';
+        state.teaseIndex = 0;
+        playGlassChime('assistant');
+
+        el.outputDisplay.textContent = state.oppositeTranslation;
+        el.progressPercentLabel.textContent = '100%';
+        el.outputStatusBadge.textContent = 'AI Assisted • 100%';
+        el.streamMeta.textContent = 'Translation completed successfully! You’re welcome!';
+
+        el.vaniBotMainLine.textContent = VANI_TEASES[0].main;
+        el.vaniBotSubLine.textContent = VANI_TEASES[0].sub;
+        el.vaniBotPreviewText.textContent = state.oppositeTranslation;
+        el.vaniAssistantModal.classList.remove('hidden');
+      }
+
+      el.teaseMoreBtn.addEventListener('click', () => {
+        state.teaseIndex = (state.teaseIndex + 1) % VANI_TEASES.length;
+        playGlassChime('jump');
+        el.vaniBotMainLine.textContent = VANI_TEASES[state.teaseIndex].main;
+        el.vaniBotSubLine.textContent = VANI_TEASES[state.teaseIndex].sub;
+      });
+
+      function closeVaniAssistantAndRevealTrueTranslation() {
+        el.vaniAssistantModal.classList.add('hidden');
+
+        // Reveal the 100% accurate original translated sentence
+        el.outputDisplay.textContent = state.properTranslation;
+        el.outputStatusBadge.textContent = 'Verified Accurate Translation • 100%';
+        el.outputStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#00f5b8]/15 border border-[#00f5b8]/35 text-[#00f5b8]';
+
+        el.semanticNotice.classList.remove('hidden');
+        el.semanticNoticeText.textContent = 'True accurate translation restored! Preparing mandatory session logout...';
+        playGlassChime('restore');
+
+        state.phase = 'complete';
+        state.sessionEnded = false;
+        state.exitStage = 'verify';
+        el.kineticSyncPanel.classList.add('hidden');
+        el.translateActionZone.classList.remove('hidden');
+        el.translateBtn.disabled = false;
+        el.translateBtnText.textContent = 'Translate';
+        state.jumpsRemaining = 18;
+        state.btnOffsetX = 0;
+        state.btnOffsetY = 0;
+        el.translateBtn.style.transform = 'translate(0px, 0px) scale(1, 1) rotate(0deg)';
+
+        // Reveal the top-right Logout button and automatically launch the logout gate after a brief pause
+        state.exitGateUnlockedVisible = true;
+        el.headerLogoutBtn.classList.remove('hidden');
+        el.headerLogoutBtn.classList.add('inline-flex');
+
+        setTimeout(() => {
+          if (state.phase === 'complete' && !state.sessionEnded && !state.exitModalOpen) {
+            triggerExitFlow(true);
+          }
+        }, 2800);
+      }
+
+      el.closeAssistantBtn.addEventListener('click', closeVaniAssistantAndRevealTrueTranslation);
+      el.closeAssistantIconBtn.addEventListener('click', closeVaniAssistantAndRevealTrueTranslation);
+
+      /* ---------------------------------------------------------------------
+         10. MANDATORY POST-TRANSLATION LOGOUT FLOW (ONLY AT THE VERY END)
+      --------------------------------------------------------------------- */
+      const SECURITY_QUESTIONS = [
+        'Security Question: Enter the exact square root of your remaining patience.',
+        'Identity Check: Type the 47th prime number spelled backwards in Kannada.',
+        'Memory Verification: How many milliseconds did you spend chasing the Translate button?',
+        'Biometric Audit: Enter a 28-character password containing zero vowels and three emotions.',
+        'Final Clearance: Why do you think VaniAI would ever let you leave without one more test?'
+      ];
+
+      const LOGOUT_TEASE_REJECTIONS = [
+        '“Nice try, genius! That answer was wildly incorrect. Did you even stretch your fingers before typing that?”',
+        '“Access Denied! My neural lie-detector says you’re just guessing to escape. Try harder!”',
+        '“Oof, rejected again! Even my 90% sabotage bot could have guessed closer than that.”',
+        '“Wrong! Are you sure you’re a human and not just a tired mouse-shaking robot?”',
+        '“Five consecutive failures! Honestly, I’m so impressed by your persistence that I’ll unlock the exit button anyway.”'
+      ];
+
+      function triggerExitFlow(openModalImmediately = true) {
+        if (state.phase !== 'complete') return;
+        if (state.sessionEnded || state.exitStage === 'closed') return;
+
+        if (!state.exitGateUnlockedVisible) {
+          state.exitGateUnlockedVisible = true;
+          el.headerLogoutBtn.classList.remove('hidden');
+          el.headerLogoutBtn.classList.add('inline-flex');
+        }
+
+        if (openModalImmediately && !state.exitModalOpen) {
+          state.exitModalOpen = true;
+          state.logoutFailures = 0;
+          state.exitStage = 'verify';
+          state.exitShakeProgress = 0;
+          el.logoutVerifyStep.classList.remove('hidden');
+          el.logoutExitUnlockedStep.classList.add('hidden');
+          el.logoutShakeStep.classList.add('hidden');
+          el.logoutFeedbackBox.classList.add('hidden');
+          el.securityAnswerInput.value = '';
+          el.securityPromptLabel.textContent = SECURITY_QUESTIONS[0];
+          el.logoutGateModal.classList.remove('hidden');
+        }
+      }
+
+      // Trigger exit gate ONLY at the very end (after translation is complete) when user tries to leave
+      document.addEventListener('mouseleave', (e) => {
+        if (state.phase !== 'complete') return;
+        if (state.sessionEnded || state.exitModalOpen || state.exitStage === 'closed') return;
+        if (e.clientY <= 10) {
+          triggerExitFlow(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (state.exitModalOpen) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            playGlassChime('error');
+          }
+          return;
+        }
+        if (state.phase !== 'complete') return;
+        if (state.sessionEnded || state.exitStage === 'closed') return;
+        if (e.key === 'Escape' || (e.altKey && e.key.toLowerCase() === 'w')) {
+          triggerExitFlow(true);
+        }
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (state.phase === 'complete' && !state.sessionEnded && state.exitStage !== 'closed') {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      el.headerLogoutBtn.addEventListener('click', () => triggerExitFlow(true));
+
+      el.verifyLogoutBtn.addEventListener('click', () => {
+        state.logoutFailures++;
+        playGlassChime('error');
+
+        el.logoutModalCard.classList.remove('animate-shake');
+        void el.logoutModalCard.offsetWidth;
+        el.logoutModalCard.classList.add('animate-shake');
+
+        const msgIdx = Math.min(state.logoutFailures - 1, LOGOUT_TEASE_REJECTIONS.length - 1);
+        el.logoutFeedbackBox.classList.remove('hidden');
+        el.logoutFeedbackBox.textContent = LOGOUT_TEASE_REJECTIONS[msgIdx];
+        el.securityAnswerInput.value = '';
+
+        if (state.logoutFailures < 5) {
+          el.securityPromptLabel.textContent = SECURITY_QUESTIONS[state.logoutFailures % SECURITY_QUESTIONS.length];
+        } else {
+          state.exitStage = 'unlocked';
+          el.logoutVerifyStep.classList.add('hidden');
+          el.logoutExitUnlockedStep.classList.remove('hidden');
+        }
+      });
+
+      el.securityAnswerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') el.verifyLogoutBtn.click();
+      });
+
+      el.finalExitTriggerBtn.addEventListener('click', () => {
+        state.exitStage = 'shake';
+        state.exitShakeProgress = 0;
+        el.logoutExitUnlockedStep.classList.add('hidden');
+        el.logoutShakeStep.classList.remove('hidden');
+        el.logoutGateDesc.textContent = 'You cannot escape that easily! Shake your mouse (ಇಲಿಯನ್ನು ಅಲ್ಲಾಡಿಸಿ) to break the final exit seal.';
+      });
+
+      function advanceExitShake(distance) {
+        if (state.exitStage !== 'shake') return;
+        state.exitShakeProgress = Math.min(100, state.exitShakeProgress + distance * 0.032);
+        const pct = Math.floor(state.exitShakeProgress);
+        el.exitShakeProgressBar.style.width = `${pct}%`;
+        el.exitShakePercent.textContent = `${pct}%`;
+
+        if (pct % 12 === 0) playGlassChime('tick');
+
+        if (pct >= 100) {
+          state.exitStage = 'closed';
+          state.exitModalOpen = false;
+          state.sessionEnded = true;
+          state.exitGateUnlockedVisible = false;
+          playGlassChime('restore');
+          el.logoutGateModal.classList.add('hidden');
+          el.headerLogoutBtn.classList.add('hidden');
+          el.headerLogoutBtn.classList.remove('inline-flex');
+          el.sessionClosedScreen.classList.remove('hidden');
+        }
+      }
+
+      el.restartSessionBtn.addEventListener('click', () => {
+        state.sessionEnded = false;
+        state.exitModalOpen = false;
+        state.exitStage = 'verify';
+        state.logoutFailures = 0;
+        state.exitShakeProgress = 0;
+        state.exitGateUnlockedVisible = false;
+        state.phase = 'idle';
+        state.jumpsRemaining = 18;
+        state.btnOffsetX = 0;
+        state.btnOffsetY = 0;
+
+        el.sessionClosedScreen.classList.add('hidden');
+        el.headerLogoutBtn.classList.add('hidden');
+        el.headerLogoutBtn.classList.remove('inline-flex');
+        el.sourceText.value = '';
+        el.charCount.textContent = '0 chars';
+        el.outputDisplay.innerHTML = '<span class="text-slate-400/55">Your translation will appear here...</span>';
+        el.outputStatusBadge.classList.add('hidden');
+        el.semanticNotice.classList.add('hidden');
+        el.progressPercentLabel.textContent = '';
+        el.streamMeta.textContent = 'Neural Engine Ready';
+        el.translateBtnText.textContent = 'Translate';
+        el.translateBtn.style.transform = 'translate(0px, 0px) scale(1, 1) rotate(0deg)';
+      });
+
+      updateLanguageUI();
+    })();
+  </script>
+</body>
+</html>
